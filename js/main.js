@@ -73,7 +73,7 @@
       if (FORM_ENDPOINT) {
         fetch(FORM_ENDPOINT, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } })
           .then(function (r) { if (!r.ok) throw new Error(); form.reset(); success.style.display = 'block'; })
-          .catch(function () { alert('Something went wrong. Please call us at (561) 386-3940.'); });
+          .catch(function () { alert('Something went wrong. Please call us at (561) 713-5710.'); });
         return;
       }
 
