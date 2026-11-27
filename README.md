@@ -8,7 +8,7 @@ Static HTML site. No build tools needed. Upload the whole folder to any host (Ne
 | index.html | Home |
 | about.html | About / Our Standard |
 | services.html | Residential, Corporate, Destination Unpacking (new) |
-| service-areas.html | Local SEO page: Palm Beach, Broward, Treasure Coast (new) |
+| service-areas.html | Local SEO page: Palm Beach County and the Treasure Coast (new) |
 | faq.html | FAQ (grouped, with Google FAQ schema) |
 | contact.html | Consultation request form |
 | privacy.html | Privacy policy (replaces the dead link) |
