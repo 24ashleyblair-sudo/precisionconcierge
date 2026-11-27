@@ -56,11 +56,24 @@
     Array.prototype.forEach.call(sel.options, function (o) { if (o.value === svc) sel.value = svc; });
   }
 
+  // Remember where the visitor came from (Facebook, Instagram, Google...)
+  // so the lead shows the right source in the Precision Concierge Hub.
+  try {
+    var utm = params.get('utm_source');
+    if (utm) sessionStorage.setItem('pc_src', utm);
+    else if (!sessionStorage.getItem('pc_src') && document.referrer) {
+      var ref = new URL(document.referrer).hostname;
+      if (ref && ref.indexOf('precisionconciergeservice.com') === -1) sessionStorage.setItem('pc_src', ref);
+    }
+  } catch (err) {}
+
   // Quote form
-  // HOW IT WORKS: If FORM_ENDPOINT is set (Formspree, GoHighLevel webhook, etc.),
-  // the form posts there. If left blank, it opens the visitor's email app
-  // with everything pre-filled so no lead is ever lost.
-  var FORM_ENDPOINT = ''; // e.g. 'https://formspree.io/f/xxxxxx'
+  // HOW IT WORKS: FORM_ENDPOINT is the Google Apps Script web app that saves
+  // each request to Jerome's "Website Leads" Google Sheet and emails him.
+  // The Precision Concierge Hub imports new rows from that Sheet.
+  // If FORM_ENDPOINT is blank or the send fails, the visitor's email app opens
+  // with everything pre-filled so no lead is lost.
+  var FORM_ENDPOINT = ''; // paste the Apps Script web app URL (ends in /exec)
   var TO_EMAIL = 'info@precisionconciergeservice.com';
   var form = document.getElementById('quote-form');
   if (form) {
@@ -69,32 +82,49 @@
       var data = new FormData(form);
       var extras = data.getAll('specialty').join(', ') || 'None listed';
       var success = document.querySelector('.form-success');
+      var btn = form.querySelector('button[type="submit"]');
+      var src = '';
+      try { src = sessionStorage.getItem('pc_src') || ''; } catch (err) {}
 
-      if (FORM_ENDPOINT) {
-        fetch(FORM_ENDPOINT, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } })
-          .then(function (r) { if (!r.ok) throw new Error(); form.reset(); success.style.display = 'block'; })
-          .catch(function () { alert('Something went wrong. Please call us at (561) 713-5710.'); });
-        return;
+      function mailFallback() {
+        var body = [
+          'Name: ' + data.get('name'),
+          'Email: ' + data.get('email'),
+          'Phone: ' + data.get('phone'),
+          'Service: ' + data.get('service'),
+          'Moving from (city): ' + (data.get('from_city') || ''),
+          'Moving to (city): ' + (data.get('to_city') || ''),
+          'Home / office size: ' + (data.get('size') || ''),
+          'Target move date: ' + (data.get('date') || ''),
+          'Specialty items: ' + extras,
+          '',
+          'Details:',
+          data.get('details') || ''
+        ].join('\n');
+        window.location.href = 'mailto:' + TO_EMAIL +
+          '?subject=' + encodeURIComponent('Consultation Request - ' + data.get('name')) +
+          '&body=' + encodeURIComponent(body);
+        success.style.display = 'block';
       }
 
-      var body = [
-        'Name: ' + data.get('name'),
-        'Email: ' + data.get('email'),
-        'Phone: ' + data.get('phone'),
-        'Service: ' + data.get('service'),
-        'Moving from (city): ' + (data.get('from_city') || ''),
-        'Moving to (city): ' + (data.get('to_city') || ''),
-        'Home / office size: ' + (data.get('size') || ''),
-        'Target move date: ' + (data.get('date') || ''),
-        'Specialty items: ' + extras,
-        '',
-        'Details:',
-        data.get('details') || ''
-      ].join('\n');
-      window.location.href = 'mailto:' + TO_EMAIL +
-        '?subject=' + encodeURIComponent('Consultation Request - ' + data.get('name')) +
-        '&body=' + encodeURIComponent(body);
-      success.style.display = 'block';
+      if (!FORM_ENDPOINT) { mailFallback(); return; }
+
+      var payload = new URLSearchParams();
+      ['name', 'phone', 'email', 'service', 'date', 'from_city', 'to_city', 'size', 'details', 'company_website']
+        .forEach(function (k) { payload.append(k, data.get(k) || ''); });
+      payload.append('specialty', data.getAll('specialty').join(', '));
+      payload.append('source', src);
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+      fetch(FORM_ENDPOINT, { method: 'POST', mode: 'no-cors', body: payload })
+        .then(function () {
+          form.reset();
+          var msg = success.querySelector('p');
+          if (msg) msg.textContent = 'Your request has been received. We will reach out shortly. For anything urgent, call (561) 713-5710.';
+          success.style.display = 'block';
+        })
+        .catch(function () { mailFallback(); })
+        .then(function () { if (btn) { btn.disabled = false; btn.textContent = 'Submit Inquiry'; } });
     });
   }
 
