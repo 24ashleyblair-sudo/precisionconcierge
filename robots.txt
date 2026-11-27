@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://precisionconciergeservice.com/sitemap.xml
-
-User-agent: *
 Disallow: /hub/
+Sitemap: https://precisionconciergeservice.com/sitemap.xml
