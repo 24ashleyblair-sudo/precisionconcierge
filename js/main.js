@@ -73,7 +73,7 @@
   // The Precision Concierge Hub imports new rows from that Sheet.
   // If FORM_ENDPOINT is blank or the send fails, the visitor's email app opens
   // with everything pre-filled so no lead is lost.
-  var FORM_ENDPOINT = ''; // paste the Apps Script web app URL (ends in /exec)
+  var FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzLAndr_LuVCGGHpHMTNhVnrZkSFwQ5FphxFelOgqzBIPbgy0V6STEP_je18-KhLlk/exec'; // Apps Script web app (Jerome's Website Leads Sheet)
   var TO_EMAIL = 'info@precisionconciergeservice.com';
   var form = document.getElementById('quote-form');
   if (form) {
